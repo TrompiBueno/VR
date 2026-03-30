@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Visor 360° VR</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body { margin: 0; overflow: hidden; }
+#upload {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 10;
+}
+</style>
+</head>
+<body>
+
+<input type="file" id="upload" accept="image/*">
+
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160/build/three.module.js";
+import { VRButton } from "https://cdn.jsdelivr.net/npm/three@0.160/examples/jsm/webxr/VRButton.js";
+
+let camera, scene, renderer, sphere;
+
+init();
+
+function init() {
+    scene = new THREE.Scene();
+
+    camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 1, 1100);
+
+    renderer = new THREE.WebGLRenderer();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.xr.enabled = true;
+
+    document.body.appendChild(renderer.domElement);
+
+    // ✅ SOLO este botón VR (el bueno)
+    document.body.appendChild(VRButton.createButton(renderer));
+
+    const geometry = new THREE.SphereGeometry(500, 60, 40);
+    geometry.scale(-1, 1, 1);
+
+    const texture = new THREE.TextureLoader().load("");
+    const material = new THREE.MeshBasicMaterial({ map: texture });
+
+    sphere = new THREE.Mesh(geometry, material);
+    scene.add(sphere);
+
+    document.getElementById("upload").addEventListener("change", function(e){
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const url = URL.createObjectURL(file);
+        const loader = new THREE.TextureLoader();
+
+        loader.load(url, function(tex){
+            sphere.material.map = tex;
+            sphere.material.needsUpdate = true;
+        });
+    });
+
+    renderer.setAnimationLoop(function () {
+        renderer.render(scene, camera);
+    });
+}
+</script>
+
+</body>
+</html>
